@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>משאב טבע מתחדש</title>
+<meta name="description" content="מצגת מצוירת על משאבי טבע מתחדשים, ובסופה משחק לכל הכיתה: מי יעיר את השמש?">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="משאב טבע מתחדש">
+<meta property="og:description" content="מצגת מצוירת על משאבי טבע מתחדשים, ובסופה משחק לכל הכיתה: מי יעיר את השמש?">
+<meta property="og:url" content="https://eyalella.github.io/shemesh/">
+<meta property="og:image" content="https://eyalella.github.io/shemesh/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🌞%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gveret+Levin&family=Playpen+Sans+Hebrew:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#17453b;--cream:#fff6d6;--navy:#1b2650;--green:#2f8a4b;--red:#b5402c;--hand:'Gveret Levin','Playpen Sans Hebrew','Comic Sans MS',cursive}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{overflow:hidden;background:#141f49;color:var(--ink);font:400 48px/1.25 var(--hand);letter-spacing:.03em;word-spacing:.18em;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{font:inherit;letter-spacing:inherit;word-spacing:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:7px solid #fff;outline-offset:5px;border-radius:22px}
+.n{font-family:'Playpen Sans Hebrew','Gveret Levin',sans-serif;font-weight:700;font-size:.84em;letter-spacing:0}
+
+.hand .fz{margin:0 .24em 0 .06em}.hand .k{margin-right:var(--k)}
+/* no internet: plain system letters, which need no extra air and no straightening */
+body:not(.hand){letter-spacing:0;word-spacing:0}
+body:not(.hand) #say>span,body:not(.hand) #told>*{transform:none}
+body:not(.hand) .bubble{font-size:42px!important;padding-inline:0}
+body:not(.hand) .sign{word-spacing:-.06em}
+
+/* sky: three paintings that fade into each other */
+#sky,#sky i{position:fixed;inset:0}
+#sky i{background:center bottom/cover no-repeat;transition:opacity 1.8s ease}
+#skyDawn,#skyDay,#landDawn,#landDay{opacity:0}
+
+/* everything else sits on a fixed stage (1920x1080, or 1080x2090 on a phone) that is scaled to the window */
+#view{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#world{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#world>*{position:absolute}
+#wings{left:0;top:0}
+#ground{position:fixed;left:0;right:0;bottom:0;background:#1b3d45;transition:background-color 1.8s}
+.land{left:-320px;top:520px;width:2560px;height:560px;transition:opacity 1.8s ease}
+/* the hills go on, mirrored, on both sides: an upright tablet or a very wide screen shows more than one picture of them */
+.land img{position:absolute;left:0;top:0;width:100%;height:100%}
+.land .l{left:calc(-100% + 2px);transform:scaleX(-1)}.land .r{left:calc(100% - 2px);transform:scaleX(-1)}
+.wing{animation:turn 9s linear infinite}
+#moon{left:1700px;top:120px;width:230px;transition:transform 2s ease,opacity 1.6s}
+.cloud{opacity:0;transition:opacity 2s;animation:drift 26s ease-in-out infinite alternate}
+
+#sun{left:320px;top:0;width:0;height:0;transition:transform 1.5s cubic-bezier(.3,1.4,.5,1)}
+#sun>*{position:absolute}
+#glow{left:-520px;top:-520px;width:1040px;height:1040px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,240,170,.95),rgba(255,214,120,.42) 45%,rgba(255,200,110,0));transition:opacity 1.5s}
+#rays{left:-220px;top:-220px;width:440px;transition:opacity 1.2s;animation:turn 50s linear infinite}
+#sun .face{left:-130px;top:-130px;width:260px;opacity:0}
+#sun .face.on{opacity:1}
+#cap{left:-110px;top:-250px;width:330px;transform-origin:110px 250px;transition:transform 1.8s cubic-bezier(.3,.1,.6,1),opacity 1.8s}
+#cap.off{transform:translate(520px,-620px) rotate(320deg);opacity:0}
+#sunpush.hop{animation:hop .9s ease}
+#sunpush.sigh{animation:sigh 1.1s ease}
+#snore{left:26px;top:452px;white-space:nowrap;color:var(--cream);font-size:58px;text-shadow:0 0 18px var(--navy),0 3px 0 var(--navy);transition:opacity .6s}
+#snore b{display:inline-block;font-weight:400;animation:zz 2.6s ease-in-out infinite}
+#snore b:nth-child(2){animation-delay:.25s}#snore b:nth-child(3){animation-delay:.5s}#snore b:nth-child(4){animation-delay:.75s}
+
+#garden img{position:absolute;bottom:0;transform:scale(0);transform-origin:50% 100%;transition:transform .9s cubic-bezier(.3,1.7,.5,1)}
+#garden img.up{transform:scale(var(--k))}
+#garden{left:0;right:0;bottom:-6px;height:0}
+#garden,#world,#branch,.kid,.bubble{pointer-events:none}
+.fly{opacity:0;transition:opacity 1.2s;animation:flit 6s ease-in-out infinite alternate}
+#branch{position:absolute;left:-320px;top:-14px;width:2560px}
+
+/* headings: bright letters over a dark outline (the outline is a copy behind the letters) */
+.big{position:relative;display:block;isolation:isolate;font-weight:400;line-height:1.16;color:var(--cream);text-align:center;letter-spacing:.02em}
+.big::before{content:attr(data-t);content:attr(data-t) / "";position:absolute;inset:0;z-index:-1;color:var(--edge,var(--navy));-webkit-text-stroke:var(--w,26px) var(--edge,var(--navy));stroke-linejoin:round}
+.day .big{color:#17453b;--edge:#fffdf4}
+.lead{color:var(--cream);text-align:center;text-shadow:0 0 16px var(--navy),0 0 8px var(--navy),0 3px 0 var(--navy)}
+.day .lead{color:#17453b;text-shadow:0 0 14px #fffdf4,0 0 7px #fffdf4,0 0 4px #fffdf4}
+
+/* wooden signs */
+.sign{position:absolute;isolation:isolate;color:#fff;background:center/100% 100% no-repeat;text-shadow:0 4px 0 rgba(20,40,30,.35);transition:transform .16s,filter .2s,opacity .3s}
+.sign::before{content:'';position:absolute;z-index:-1;left:50%;top:calc(100% - 24px);width:30px;height:96px;margin-left:-15px;border-radius:0 0 10px 10px;background:linear-gradient(90deg,#b97f4b,#8f5d36)}
+.sign:hover{filter:brightness(1.07)}
+.sign:active{transform:translateY(8px) scale(.98)}
+.sign:disabled{filter:grayscale(.5) brightness(.8);cursor:default}
+.dark{color:#4a2c1c;text-shadow:0 3px 0 rgba(255,255,255,.3)}
+.kid{position:absolute;width:264px;transform-origin:50% 100%}
+.kid.jump{animation:jump .62s ease 2}
+#play{isolation:isolate}#play .kid{z-index:-1} /* when they jump for joy they go behind the card, never over the words */
+
+/* start */
+#title{position:absolute;left:640px;top:96px;width:1230px}
+#title .big{font-size:176px}
+#story{position:absolute;left:640px;top:504px;width:1230px;font-size:60px;line-height:1.3}
+.bubble{position:absolute;padding:20px 30px 24px;border-radius:44px 40px 46px 38px;background:#fffdf5;color:var(--ink);font-size:46px;line-height:1.14;text-align:center;box-shadow:0 8px 18px rgba(10,20,50,.35)}
+.bubble::after{content:'';position:absolute;left:50%;margin-left:-15px;bottom:-28px;border:15px solid transparent;border-top-color:#fffdf5}
+#howmany{position:absolute;left:935px;top:654px;width:640px;display:flex;justify-content:center;align-items:center;gap:16px;color:var(--cream);font-size:46px;text-shadow:0 0 10px var(--navy),0 3px 0 var(--navy);border:0}
+#howmany label{position:relative;cursor:pointer}
+#howmany input{position:absolute;opacity:0;inset:0}
+#howmany span{display:grid;place-items:center;width:92px;height:76px;border-radius:26px 22px 28px 20px;background:rgba(255,253,245,.2);color:var(--cream);border:4px solid rgba(255,246,214,.55)}
+#howmany input:checked+span{background:#ffd15c;color:#4a2c1c;border-color:#fffdf5;text-shadow:none}
+#howmany input:focus-visible+span{outline:6px solid #fff;outline-offset:4px}
+
+/* the hanging card */
+#card{position:absolute;left:610px;top:40px;width:1290px;height:754px;background:center/100% 100% no-repeat;transform-origin:50% 0}
+#card.swing{animation:swing 1.25s ease-out}
+#pic{position:absolute;right:62px;top:102px;width:540px;height:405px}
+#pic img{width:100%;height:100%;display:block}
+#pic #stamp{position:absolute;left:-34px;bottom:-14px;width:216px;height:220px;opacity:0}
+#pic #stamp.hit{opacity:1;animation:slam .5s cubic-bezier(.3,1.5,.6,1)}
+#say{position:absolute;left:68px;top:102px;width:580px;height:405px;display:grid;place-content:center;text-align:center;font-size:70px;line-height:1.28}
+#say>span{display:block;transform:skewX(5deg)}
+#told{position:absolute;left:52px;right:52px;top:514px;height:190px;display:grid;place-content:center;text-align:center;font-size:52px;line-height:1.24}
+#told>*{transform:skewX(5deg)}
+#say>span,#told p,#score{text-wrap:balance}
+#told b{font-weight:400;font-size:1.16em}
+.good{color:var(--green)}.bad{color:var(--red)}.ask{color:#4f7a6f}
+#bar{position:absolute;left:640px;top:22px;width:1230px;display:flex;justify-content:center;align-items:center;gap:26px}
+.tagx{display:flex;align-items:center;gap:14px;padding:9px 30px 13px;border-radius:26px 22px 28px 20px;background:#fff3c9;color:#4a2c1c;font-size:46px;line-height:1.2;box-shadow:0 6px 14px rgba(10,20,50,.32);transition:transform .35s,opacity .35s,box-shadow .35s;white-space:nowrap}
+.team{background:#dfe3ea}
+.team img{width:62px;height:62px;object-fit:contain}
+.team b{font:700 50px/1 'Playpen Sans Hebrew',sans-serif;letter-spacing:0}
+.team.turn{background:#fffdf5;transform:scale(1.1);box-shadow:0 0 0 7px #ffc24d,0 8px 18px rgba(10,20,50,.4)}
+.team.point b{animation:pop .7s}
+
+#yes,#no{top:800px;width:442px;height:224px;font-size:112px;line-height:1;padding-bottom:16px}
+#yes{left:1304px;background-image:var(--plank-yes)}
+#no{left:776px;background-image:var(--plank-no);font-size:104px}
+.sign.dim{opacity:.4;filter:grayscale(.4)}
+#next,.wide-sign{left:940px;top:812px;width:652px;height:204px;font-size:86px;line-height:1;padding-bottom:14px;background-image:var(--plank-next)}
+#next svg,.wide-sign svg{width:74px;height:60px;vertical-align:-4px;margin-inline-start:14px}
+#vote{position:absolute;left:1224px;top:836px;width:76px;height:150px;display:none}
+#ready{position:absolute;left:1201px;top:826px;width:120px;height:120px;border-radius:50%;background:#ffd15c;color:#4a2c1c;font:700 42px/1 'Playpen Sans Hebrew',sans-serif;letter-spacing:0;word-spacing:0;display:grid;grid-auto-flow:column;place-content:center;align-items:baseline;gap:7px;box-shadow:0 0 0 8px #fffdf5,0 12px 20px rgba(10,20,50,.4);transition:transform .16s}
+#ready:active{transform:scale(.94)}
+#ready i{font-style:normal}#ready i:nth-child(1){font-size:62px}#ready i:nth-child(2){font-size:44px}#ready i:nth-child(3){font-size:30px}
+#ready+small{position:absolute;left:1161px;top:962px;width:200px;text-align:center;color:#fff;font-size:36px;line-height:1.05;text-shadow:0 0 8px #0d2a30,0 2px 0 #0d2a30}
+#count{position:fixed;inset:0;display:grid;place-items:center;background:rgba(18,26,66,.5);z-index:9}
+#count b{font:700 min(62vh,62vw)/1 'Playpen Sans Hebrew',sans-serif;color:#ffd15c;-webkit-text-stroke:min(1.4vh,1.4vw) #fffdf5;animation:tick .8s ease both}
+#count b.word{font:400 min(27vh,19vw)/1.1 var(--hand);color:#fffdf5;-webkit-text-stroke:0;text-shadow:0 10px 0 #1b2650}
+
+/* finish */
+#shout,#morning{position:absolute;left:620px;top:96px;width:1270px;text-align:center}
+#shout .big{font-size:138px;--w:22px}
+#shout .lead{font-size:66px;margin-top:26px}
+#shout .call{font-size:178px;color:#ffd98a;--w:28px;margin-top:6px}
+#morning .big{font-size:216px;--w:32px}
+#score{margin:12px auto 0;font-size:70px;line-height:1.3}
+#again-line{font-size:62px;margin-top:22px}
+
+#tools{position:absolute;left:24px;top:20px;display:flex;gap:16px;direction:ltr;z-index:5}
+#tools button{width:78px;height:78px;border-radius:26px 22px 28px 20px;background:rgba(255,253,245,.92);display:grid;place-items:center;box-shadow:0 5px 12px rgba(10,20,50,.35)}
+#tools svg{width:48px;height:48px;fill:none;stroke:#1b2650;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}
+.petal{position:fixed;top:-6vh;width:2.3vmax;height:1.5vmax;border-radius:90% 10% 90% 10%;z-index:8;pointer-events:none;animation:fall linear forwards}
+
+/* phone and other tall windows */
+.tall #stage{width:1080px;height:2090px}
+#meadow{display:none}
+.tall #meadow{display:block;position:absolute;left:-540px;bottom:-10px;width:2160px;opacity:.5;pointer-events:none}
+.tall.day .lead{color:#fff;text-shadow:0 0 12px #1f6a40,0 0 6px #1f6a40,0 3px 0 #1f6a40}
+.tall #world{transform:translate(256px,-150px) scale(.8)}
+.tall #moon{left:760px;top:330px}
+.tall #branch{top:-20px;left:-900px}
+.tall #title{left:30px;top:560px;width:1020px}
+.tall #title .big{font-size:178px}
+.tall #story{left:20px;top:962px;width:1040px;font-size:62px}
+.tall #howmany{left:140px;top:1560px;width:800px;font-size:58px}
+.tall #howmany span{width:112px;height:92px}
+.tall #card{left:10px;top:30px;width:1060px;height:1606px}
+.tall #pic{right:50%;margin-right:-316px;top:606px;width:632px;height:474px}
+.tall #pic #stamp{left:-44px;bottom:-46px}
+.tall #say{left:60px;right:60px;top:1092px;width:auto;height:264px;font-size:76px;line-height:1.16}
+.tall #told{left:64px;right:64px;top:1362px;height:200px;font-size:52px;line-height:1.24}
+.tall #bar{left:20px;top:500px;width:1040px;gap:18px}
+.tall .tagx{padding:8px 24px 12px;font-size:44px}
+.tall #yes,.tall #no{top:1648px;width:486px;height:212px}
+.tall #yes{left:560px}.tall #no{left:34px}
+.tall #next,.tall .wide-sign{left:190px;top:1644px;width:700px;height:214px}
+.tall #ready,.tall #ready+small,.tall #play .kid{display:none}
+.tall #shout,.tall #morning{left:30px;top:590px;width:1020px}
+.tall #shout .big{font-size:128px}.tall #shout .call{font-size:186px}
+.tall #morning .big{font-size:210px}
+.tall #snore{left:-140px;top:500px;font-size:80px}
+
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes drift{to{transform:translateX(90px)}}
+@keyframes flit{0%{transform:translate(0,0) rotate(-8deg)}35%{transform:translate(38px,-46px) rotate(10deg)}70%{transform:translate(-20px,-70px) rotate(-6deg)}100%{transform:translate(54px,-18px) rotate(12deg)}}
+@keyframes zz{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-16px) scale(1.12)}}
+@keyframes hop{0%,100%{transform:none}30%{transform:translateY(-64px) scale(1.09,1.12)}55%{transform:translateY(0) scale(1.08,.92)}78%{transform:translateY(-16px)}}
+@keyframes sigh{0%,100%{transform:none}30%{transform:scale(1.07,1.05)}60%{transform:scale(.95,.93) rotate(-3deg)}}
+@keyframes jump{0%,100%{transform:none}20%{transform:scale(1.05,.93)}55%{transform:translateY(-54px) scale(.97,1.04)}}
+@keyframes swing{0%{transform:translateY(-130%) rotate(5deg)}38%{transform:translateY(0) rotate(-3.4deg)}58%{transform:rotate(2deg)}76%{transform:rotate(-1.1deg)}100%{transform:none}}
+@keyframes slam{0%{transform:scale(3.2) rotate(26deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes pop{40%{transform:scale(1.7)}}
+@keyframes tick{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.12);opacity:1}75%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:.0}}
+@keyframes fall{to{transform:translate(var(--dx),112vh) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#count b{animation:none!important}}
+
+/* ---------- the presentation: it lies over the game, and fades away when somebody presses the sign ---------- */
+body.talk #view,body.talk #sky,body.talk #ground{visibility:hidden}
+#deck{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;overflow:hidden;background:#17453b;color:var(--cream);font-size:21px;line-height:1.1;transition:opacity .7s ease}
+.hand #deck{font-size:31px}
+#deck.gone{opacity:0;pointer-events:none}
+#show{position:relative;flex:1;min-height:0;overflow:hidden;cursor:pointer}
+.page{position:absolute;inset:0;display:grid;place-items:center;visibility:hidden;opacity:0;transition:opacity 0s .5s,visibility 0s .5s}
+.page.on{z-index:1;visibility:visible;opacity:1;transition:opacity .5s ease}
+.page>i{position:absolute;inset:-3%;background:center/cover no-repeat;filter:brightness(.8)}
+.slide{position:relative;width:var(--w);height:var(--h);overflow:hidden;border-radius:12px;background:center/cover no-repeat;box-shadow:0 6px 26px rgba(6,24,20,.5)}
+.slide>img{position:absolute;display:block}
+.slide>.still{inset:0;width:100%;height:100%}
+.spin{animation:dspin var(--d) linear infinite}
+.drift{animation:ddrift var(--d) ease-in-out infinite alternate}
+.flutter{animation:dflutter var(--d) ease-in-out infinite alternate}
+@keyframes dspin{from{transform:rotate(var(--r,0deg))}to{transform:rotate(calc(var(--r,0deg) + 360deg))}}
+@keyframes ddrift{to{transform:translateX(var(--x))}}
+@keyframes dflutter{0%{transform:none}45%{transform:translate(calc(var(--x)*.8),calc(var(--y)*.5)) rotate(9deg)}100%{transform:translate(calc(var(--x)*.35),var(--y)) rotate(-7deg)}}
+#toGame,#qr{position:absolute;display:block}
+#toGame{animation:invite 4.5s ease-in-out 1.6s infinite}
+#toGame.nudge{animation:invite .9s ease-in-out}
+#toGame img{width:100%;height:100%;display:block;transition:filter .2s}
+#toGame:hover img{filter:brightness(1.07)}
+#toGame:active{transform:scale(.98)}
+@keyframes invite{0%,56%,100%{transform:none}66%{transform:scale(1.03) rotate(-1.1deg)}78%{transform:scale(1.03) rotate(1deg)}90%{transform:rotate(-.4deg)}}
+
+#ctl{position:relative;z-index:3;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;padding:8px 48px 9px 16px;background:#17453b}
+#ctl button{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
+#ctl svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#wide,#prev,#fwd{padding:3px 18px 6px;border-radius:17px 14px 18px 13px;background:rgba(255,246,214,.15)}
+#wide{justify-self:start;grid-column:1}
+#fwd{background:#ffd15c;color:#4a2c1c;padding-inline:22px;min-width:118px}
+#ctl button:hover{filter:brightness(1.12)}
+#prev:disabled{visibility:hidden}
+#move{grid-column:2;display:flex;align-items:center;gap:14px}
+#dots{display:flex;list-style:none}
+#dots button{width:28px;padding:0}
+#dots button::before{content:'';width:11px;height:11px;border-radius:50%;background:var(--cream);opacity:.5}
+#dots button[aria-current]::before{width:30px;height:30px;border-radius:0;opacity:1;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cg stroke='%23ffd15c' stroke-width='2.8' stroke-linecap='round'%3E%3Cpath d='M15 2v3M15 25v3M2 15h3M25 15h3M5.8 5.8l2.1 2.1M22.1 22.1l2.1 2.1M5.8 24.2l2.1-2.1M22.1 7.9l2.1-2.1'/%3E%3C/g%3E%3Ccircle cx='15' cy='15' r='7' fill='%23ffd15c'/%3E%3C/svg%3E")}
+#tip{grid-column:3;justify-self:end;color:#cfe3d4;font-size:.84em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:.4em .25em;margin:-.4em 0}
+#deck button:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:14px}
+#deck button:focus:not(:focus-visible){outline:0}
+
+/* full screen, or a phone lying on its side: the slide gets the whole screen, and the buttons come only when the pointer moves */
+#deck.over #ctl{position:absolute;inset-inline:0;bottom:0;padding:0 14px 12px;background:none;transition:opacity .3s;pointer-events:none}
+#deck.over #ctl button{pointer-events:auto}
+#deck.over #wide,#deck.over #prev,#deck.over #dots{background:rgba(9,32,27,.78)}
+#deck.over #dots{border-radius:17px 14px 18px 13px;padding-inline:6px}
+#deck.over #wide,#deck.over #prev,#deck.over #fwd,#deck.over #dots{box-shadow:0 3px 12px rgba(6,24,20,.45)}
+#deck.over.idle #ctl:not(:focus-within){opacity:0}
+#deck.over.idle #ctl:not(:focus-within) button{pointer-events:none}
+#deck.over.idle #show{cursor:none}
+#deck.over .slide{border-radius:0;box-shadow:none}
+#deck.over #tip{visibility:hidden}
+
+/* the code from the last slide, large enough for the back row */
+#code{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:1.6vmin;width:100%;background:rgba(18,26,66,.9);color:var(--cream);font-size:min(9vh,7vw);line-height:1.2}
+#code svg{width:min(70vh,84vw);height:min(70vh,84vw);border-radius:2vmin;background:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#talk svg{stroke-width:4}
+@media(max-width:900px){#wide span,#tip{display:none}#ctl{padding-inline:40px 10px;gap:8px}#wide{padding-inline:12px}}
+@media(max-width:560px){#ctl{padding-inline:10px}#move{gap:6px}#prev span{display:none}#prev{padding-inline:12px}#dots button{width:min(20px,4.5vw)}#fwd{min-width:92px;padding-inline:14px}#fwd svg{display:none}}
+@media(max-width:700px) and (orientation:portrait){#deck #ctl{grid-template-columns:auto minmax(0,1fr);row-gap:10px;padding-block:14px 18px}#deck #move{justify-self:center}#deck #wide[hidden]+#move{grid-column:1/-1}#deck #tip{display:block;grid-column:1/-1;grid-row:1;justify-self:center}}
+</style>
+</head>
+<body class="talk">
+<div id="deck">
+  <div id="show"></div>
+  <nav id="ctl" aria-label="מעבר בין השקופיות">
+    <button id="wide" aria-label="מסך מלא"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12V5h7M20 5h7v7M27 20v7h-7M12 27H5v-7"/></svg><span>מסך מלא</span></button>
+    <div id="move"><button id="prev" aria-label="לשקופית הקודמת" disabled><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 6l10 10-10 10"/></svg><span>הקודם</span></button><ol id="dots"></ol><button id="fwd"><span>הבא</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 6L10 16l10 10"/></svg></button></div>
+    <p id="tip"></p>
+  </nav>
+  <button id="code" hidden aria-label="הברקוד של המשחק. לחיצה סוגרת אותו"></button>
+  <p id="now" class="sr" aria-live="polite"></p>
+</div>
+
+<div id="sky" aria-hidden="true"><i data-bg="sky-night.jpg"></i><i data-bg="sky-dawn.jpg" id="skyDawn"></i><i data-bg="sky-day.jpg" id="skyDay"></i></div>
+<div id="ground" aria-hidden="true"></div>
+
+<div id="view"><main id="stage">
+  <div id="world" aria-hidden="true">
+    <img id="moon" data-src="moon.webp" alt="">
+    <div id="sun"><div id="glow"></div><div id="sunpush"><img id="rays" data-src="sun-rays.webp" alt="" style="position:absolute"><img class="face" data-src="sun-sleep.webp" alt="" style="position:absolute"><img class="face" data-src="sun-drowsy.webp" alt="" style="position:absolute"><img class="face" data-src="sun-awake.webp" alt="" style="position:absolute"><img id="cap" data-src="sun-cap.webp" alt="" style="position:absolute"></div></div>
+    <img class="cloud" data-src="cloud.webp" alt="" style="left:-190px;top:520px;width:290px"><img class="cloud" data-src="cloud.webp" alt="" style="left:560px;top:120px;width:210px;animation-delay:-9s"><img class="cloud" data-src="cloud.webp" alt="" style="left:1480px;top:560px;width:260px;animation-delay:-15s">
+    <div class="land" id="landNight"><img class="l" data-src="land-night.webp" alt=""><img class="r" data-src="land-night.webp" alt=""><img data-src="land-night.webp" alt=""></div><div class="land" id="landDawn"><img class="l" data-src="land-dawn.webp" alt=""><img class="r" data-src="land-dawn.webp" alt=""><img data-src="land-dawn.webp" alt=""></div><div class="land" id="landDay"><img class="l" data-src="land-day.webp" alt=""><img class="r" data-src="land-day.webp" alt=""><img data-src="land-day.webp" alt=""></div>
+    <span id="wings"></span>
+    <div id="snore"><b>ח</b><b>ר</b><b>ר</b><b>ר...</b></div>
+    <img class="fly" data-src="bf-orange.webp" alt="" style="left:150px;top:640px;width:92px"><img class="fly" data-src="bf-purple.webp" alt="" style="left:470px;top:560px;width:80px;animation-delay:-3s">
+  </div>
+  <img id="branch" data-src="branch.webp" alt="" aria-hidden="true"><img id="meadow" data-src="meadow.webp" alt="" aria-hidden="true">
+
+  <section id="start" aria-labelledby="title">
+    <h1 id="title"><span class="big" data-t="מי יעיר">מי יעיר</span><span class="big" data-t="את השמש?">את השמש?</span></h1>
+    <p id="story" class="lead">כל תשובה נכונה מעירה אותה עוד קצת!</p>
+    <fieldset id="howmany" aria-label="כמה שאלות?">כמה שאלות?
+      <label><input type="radio" name="many" id="many6" value="6"><span class="n">6</span></label><label><input type="radio" name="many" id="many10" value="10" checked><span class="n">10</span></label><label><input type="radio" name="many" id="many26" value="26"><span class="n">26</span></label></fieldset>
+    <p class="bubble" id="bubNo">לא נכון?<br>ידיים באיקס!</p><img class="kid" id="kidNo" data-src="girl-yelX.webp" alt="ילדה מצליבה ידיים בצורת איקס">
+    <p class="bubble" id="bubYes">נכון?<br>ידיים למעלה!</p><img class="kid" id="kidYes" data-src="girl-redUp.webp" alt="ילדה מרימה ידיים למעלה">
+    <button class="sign dark" id="goAll" disabled>כולם ביחד</button>
+    <button class="sign" id="goTeams" disabled>שתי קבוצות</button>
+  </section>
+
+  <section id="play" hidden>
+    <div id="card"><div id="pic"><img id="picture" alt=""><img id="stamp" alt=""></div><p id="say"></p><div id="told" aria-live="polite"></div></div>
+    <div id="bar"></div>
+    <img class="kid" id="hostNo" alt="" aria-hidden="true"><img class="kid" id="hostYes" alt="" aria-hidden="true">
+    <button class="sign" id="yes">נכון</button><button class="sign" id="no">לא נכון</button>
+    <button id="ready" aria-label="ספירה לאחור להצבעה בידיים"><i>3</i><i>2</i><i>1</i></button><small>מצביעים בידיים</small>
+    <button class="sign dark" id="next" hidden><span></span><svg viewBox="0 0 74 60" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M66 30H10M32 8L10 30L32 52"/></svg></button>
+  </section>
+
+  <section id="finish" hidden>
+    <div id="shout"><h2 class="big" id="shoutTitle"></h2><p class="lead">עכשיו כל הכיתה צועקת ביחד:</p><p class="big call" data-t="בוקר טוב, שמש!">בוקר טוב, שמש!</p></div>
+    <button class="sign dark wide-sign" id="wake">סופרים וצועקים!</button>
+    <div id="morning" hidden><h2 class="big" data-t="בוקר טוב!">בוקר טוב!</h2><p class="lead" id="score"></p><p class="lead" id="again-line">ומחר השמש תזרח שוב...</p></div>
+    <img class="kid" id="endRed" data-src="girl-redUp.webp" alt=""><img class="kid" id="endYel" data-src="girl-yelUp.webp" alt="">
+    <button class="sign dark wide-sign" id="again" hidden>משחקים שוב!</button>
+  </section>
+
+  <div id="garden" aria-hidden="true"></div>
+  <nav id="tools">
+    <button id="sound" aria-label="קול" aria-pressed="true"><svg viewBox="0 0 48 48"><path d="M8 19v10h8l11 9V10L16 19Z" fill="#1b2650"/><path class="w" d="M33 17q6 7 0 14M38 11q11 13 0 26"/><path class="m" d="M33 18l11 12M44 18L33 30" style="display:none"/></svg></button>
+    <button id="full" aria-label="מסך מלא"><svg viewBox="0 0 48 48"><path d="M8 18V8h10M30 8h10v10M40 30v10H30M18 40H8V30"/></svg></button>
+    <button id="home" aria-label="חזרה להתחלה" hidden><svg viewBox="0 0 48 48"><path d="M7 24L24 9l17 15M12 21v18h24V21M20 39V28h8v11"/></svg></button>
+    <button id="talk" aria-label="חזרה למצגת" title="חזרה למצגת"><svg viewBox="0 0 48 48"><path d="M5 9h38M8 9v22h32V9M24 31v5M15 42l9-6 9 6"/><path d="M20 15l9 5-9 5Z" fill="#1b2650"/></svg></button>
+  </nav>
+</main></div>
+<div id="count" hidden aria-live="assertive"></div>
+
+<script>
+window.startGame = () => {
+// ---------- the questions: k = picture, t = sentence, a = is it true, e = explanation, d = picture description ----------
+const Q = [
+  { k: 'sheep', a: 1, t: 'הצמר של הכבשה הוא משאב מתחדש.', e: 'גוזזים את הצמר, והוא צומח שוב!', d: 'כבשה באחו' },
+  { k: 'bamboo', a: 1, t: 'יש במבוק שיכול לגדול כמעט מטר ביום אחד.', e: 'במבוק הוא אחד הצמחים שגדלים הכי מהר בעולם.', d: 'פנדה בתוך יער במבוק' },
+  { k: 'dino', a: 1, t: 'אולי דינוזאור שתה פעם את המים שבכוס שלנו.', e: 'כבר מיליוני שנים אותם מים עולים לעננים ויורדים בגשם, שוב ושוב.', d: 'דינוזאור ליד כוס מים' },
+  { k: 'waves', a: 1, t: 'אפשר לייצר חשמל מגלי הים.', e: 'בנמל יפו בנו תחנה שעושה בדיוק את זה!', d: 'גל גדול בים ונורה על המזח' },
+  { k: 'light', a: 1, t: 'האור מהשמש מגיע אלינו אחרי בערך שמונה דקות.', e: 'השמש רחוקה מאיתנו בערך 150 מיליון קילומטרים!', d: 'השמש, כדור הארץ ושעון' },
+  { k: 'fishing', a: 1, t: 'אם תופסים יותר מדי דגים, הם עלולים להיעלם מהים.', e: 'הדגים צריכים זמן להתרבות. לכן יש תקופות שבהן מגבילים את הדיג.', d: 'סירת דיג ורשת עם דגים' },
+  { k: 'solarcar', a: 1, t: 'יש מכוניות שנוסעות רק בעזרת אור השמש.', e: 'באוסטרליה יש אפילו מרוץ של מכוניות כאלה!', d: 'מכונית עם לוחות כחולים במדבר' },
+  { k: 'station', a: 1, t: 'תחנת החלל מקבלת את החשמל שלה מהשמש.', e: 'יש לה לוחות סולאריים ענקיים, שפרושים כמו כנפיים.', d: 'תחנת חלל מעל כדור הארץ' },
+  { k: 'plastic', a: 1, t: 'רוב הפלסטיק בעולם עשוי מנפט ומגז טבעי.', e: 'לכן בקבוק רב־פעמי עוזר לשמור על המשאבים המתכלים.', d: 'בקבוקי פלסטיק וכוס עם קשית' },
+  { k: 'coal', a: 1, t: 'הפחם נוצר מצמחים שחיו לפני מיליוני שנים.', e: 'הצמחים נקברו באדמה, ולאט לאט הפכו לפחם.', d: 'עגלה מלאה פחם במכרה' },
+  { k: 'honey', a: 1, t: 'דבש הוא משאב מתחדש.', e: 'כשפורחים פרחים חדשים, הדבורים מכינות מהם דבש חדש.', d: 'צנצנת דבש ושתי דבורים' },
+  { k: 'can', a: 1, t: 'אפשר למחזר פחית שתייה שוב ושוב.', e: 'מהפחית הישנה מכינים פחית חדשה, וחוסכים מתכת מהאדמה.', d: 'פחית וחיצים מסביבה' },
+  { k: 'earthheat', a: 1, t: 'יש מקומות שבהם מייצרים חשמל מהחום שבתוך האדמה.', e: 'למשל באיסלנד, ארץ של הרי געש ומעיינות חמים.', d: 'הר געש, מעיין חם ועמוד חשמל' },
+  { k: 'forest', a: 0, t: 'משאב מתחדש אף פעם לא יכול להיגמר.', e: 'אם לוקחים יותר מדי, הטבע לא מספיק להתחדש.', d: 'יער וגזעי עצים' },
+  { k: 'night', a: 0, t: 'בלילה אי אפשר לייצר חשמל ממשאבים מתחדשים.', e: 'הרוח נושבת גם בלילה, והטורבינות ממשיכות להסתובב!', d: 'טורבינות רוח ובית בלילה' },
+  { k: 'cloudy', a: 0, t: 'ביום מעונן לוחות סולאריים לא עובדים בכלל.', e: 'הם עובדים, רק פחות חזק. קצת אור עובר גם דרך העננים.', d: 'בית עם לוחות סולאריים ביום מעונן' },
+  { k: 'gold', a: 0, t: 'זהב הוא משאב מתחדש.', e: 'זהב לא צומח באדמה מחדש. לכן הוא משאב מתכלה.', d: 'צמחים שגדל עליהם זהב' },
+  { k: 'paper', a: 0, t: 'נייר עושים מחול של הים.', e: 'נייר עושים מעצים. לכן כדאי לכתוב על שני הצדדים של הדף!', d: 'דף, עיפרון ודלי על חוף הים' },
+  { k: 'seawater', a: 0, t: 'כל המים בעולם טובים לשתייה.', e: 'כמעט כל המים בעולם הם מי ים מלוחים. לכן שומרים על המים המתוקים.', d: 'כוס מים גדולה על חוף הים' },
+  { k: 'fan', a: 0, t: 'טורבינות הרוח עושות את הרוח, כמו מאוורר.', e: 'להפך! הרוח מסובבת אותן, וככה נוצר חשמל.', d: 'טורבינת רוח ועפיפון' },
+  { k: 'week', a: 0, t: 'עץ חדש גדל ונהיה ענק בתוך שבוע.', e: 'לעץ לוקח שנים לגדול. לכן נוטעים עצים חדשים כל שנה.', d: 'עץ גדול ולוח שנה' },
+  { k: 'sunend', a: 0, t: 'השמש תיגמר בעוד מאה שנה.', e: 'יש לה מספיק אנרגיה לעוד בערך חמישה מיליארד שנים!', d: 'השמש ושעון חול' },
+  { k: 'dud', a: 0, t: 'דוד השמש מחמם את המים בעזרת נפט.', e: 'השמש היא שמחממת אותם! ברוב הבתים בישראל יש דוד כזה.', d: 'דוד שמש על הגג וחבית' },
+  { k: 'tap', a: 0, t: 'מים הם משאב מתחדש, אז אפשר להשאיר את הברז פתוח.', e: 'אין הרבה מים שטובים לשתייה. סוגרים את הברז כשלא צריך!', d: 'ברז פתוח ומברשת שיניים' },
+  { k: 'onlyus', a: 0, t: 'רק בני אדם משתמשים במשאבי טבע.', e: 'גם בעלי חיים! ציפורים, למשל, בונות קנים מענפים ומעלים.', d: 'ילדה ליד בית וציפור על ענף' },
+  { k: 'plasticsea', a: 0, t: 'פלסטיק שנזרק לים נעלם בתוך יום.', e: 'הוא נשאר שם שנים רבות, ופוגע בדגים ובצבים.', d: 'צב ים ובקבוק פלסטיק בים' },
+];
+const TEAMS = [{ name: 'הרוח', img: 'pinwheel.webp' }, { name: 'הפרפרים', img: 'bf-orange.webp' }];
+const FLOWERS = ['fl-anemone.webp', 'fl-daisy.webp', 'fl-lupine.webp', 'fl-yellow.webp', 'fl-cyclamen.webp'];
+
+const $ = id => document.getElementById(id), pick = a => a[Math.floor(Math.random() * a.length)], wait = ms => new Promise(r => setTimeout(r, ms));
+const src = n => (window.PICDATA && window.PICDATA[n]) || 'img/' + n;
+// in this handwriting some neighbours run into each other ("ננ", "תן"), and "עץ" can look like "על": give those pairs room
+const ROOM = { 'ננ': .2, 'לל': .2, 'תן': .19, 'נן': .18, 'תנ': .16, 'נג': .15, 'נת': .08, 'צת': .04, 'על': .1, 'לת': .02, 'ן!': .07, 'ך!': .05 };
+const digits = s => s.replace(/\d+/g, m => `<span class="n">${m}</span>`).replace(/[א-ת]+!?/g, w => [...w].map((c, i, A) => { const a = A[i - 1], k = ROOM[a + c]; return a && 'ףץ'.includes(c) ? `<span class="fz">${c}</span>` : k ? `<span class="k" style="--k:${k}em">${c}</span>` : c; }).join(''));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// ---------- scenery ----------
+for (const im of document.querySelectorAll('img[data-src]')) im.src = src(im.dataset.src);
+for (const i of document.querySelectorAll('[data-bg]')) i.style.backgroundImage = `url("${src(i.dataset.bg)}")`;
+for (const n of ['plank-yes', 'plank-no', 'plank-next', 'plank-sun', 'plank-wood']) document.documentElement.style.setProperty('--' + n, `url("${src(n + '.webp')}")`);
+$('goAll').style.backgroundImage = 'var(--plank-sun)'; $('goTeams').style.backgroundImage = 'var(--plank-wood)';
+$('wings').innerHTML = [[88, 620, 112, 8], [566, 667, 92, 6.5], [-210, 659, 98, 7], [2010, 645, 104, 9], [-428, 659, 98, 7.6], [-726, 620, 112, 8.4], [-1204, 667, 92, 7], [2468, 645, 104, 8.6]].map(([x, y, r, d]) => `<img class="wing" src="${src('blades.webp')}" alt="" style="position:absolute;left:${x - r * 1.05}px;top:${y - r * 1.05}px;width:${r * 2.1}px;animation-duration:${d}s">`).join('');
+const PLOTS = { // where each flower grows, and how big
+  wide: [[18, 1.15], [108, 1.05], [202, 1.2], [298, 1], [392, 1.1], [486, 1.18], [1868, 1.1], [900, .66], [1010, .72], [1500, .7], [1120, .64], [1620, .64], [1386, .66], [1250, .7], [62, .8], [156, .86], [250, .78], [346, .84], [440, .8], [534, .86], [574, .7], [960, .6], [1064, .62], [1186, .6], [1440, .6], [1560, .62]],
+  tall: [[12, 1.1], [110, 1], [210, 1.15], [310, .95], [410, 1.05], [510, 1.1], [610, .95], [710, 1.1], [810, 1], [910, 1.1], [1000, 1], [60, .8], [160, .85], [260, .8], [360, .85], [460, .8], [560, .85], [660, .8], [760, .85], [860, .8], [960, .85], [35, .65], [235, .65], [435, .65], [635, .65], [835, .65]],
+};
+const plant = (im, i) => { const [x, k] = PLOTS[tall ? 'tall' : 'wide'][i % 26]; im.style.left = x + 'px'; im.style.setProperty('--k', k); };
+
+let tall = false;
+function fit() {
+  const W = innerWidth, H = innerHeight; tall = W / H < 1.08; document.body.classList.toggle('tall', tall);
+  const w = tall ? 1080 : 1920, h = tall ? 2090 : 1080, k = Math.min(W / w, H / h);
+  const top = tall ? (H - h * k) / 2 : H - h * k; $('stage').style.transform = `translate(${(W - w * k) / 2}px,${top}px) scale(${k})`;
+  $('ground').style.top = top + (tall ? 712 : 1078) * k + 'px';
+  $('card').style.backgroundImage = `url("${src(tall ? 'card-tall.webp' : 'card-wide.webp')}")`;
+  // characters and their speech bubbles
+  const at = (id, x, y, k2 = 1) => { const s = $(id).style; s.left = x + 'px'; s.top = y + 'px'; s.width = 264 * k2 + 'px'; };
+  const box = (id, x, y, w2, h2, fs) => { const s = $(id).style; s.left = x + 'px'; s.top = y + 'px'; s.width = w2 + 'px'; if (h2) s.height = h2 + 'px'; if (fs) s.fontSize = fs + 'px'; };
+  if (tall) { at('kidNo', 100, 1246, .84); at('kidYes', 758, 1246, .84); box('bubNo', 40, 1078, 340, 0, 52); box('bubYes', 700, 1078, 340, 0, 52); box('goAll', 556, 1700, 500, 206, 86); box('goTeams', 24, 1700, 500, 206, 80); at('endRed', 30, 1262, 1); at('endYel', 790, 1262, 1); }
+  else { at('kidNo', 622, 741, .86); at('kidYes', 1672, 741, .86); box('bubNo', 586, 588, 300, 0, 44); box('bubYes', 1596, 588, 300, 0, 44); box('goAll', 1262, 806, 424, 190, 74); box('goTeams', 846, 806, 424, 190, 70); at('endRed', 1600, 690); at('endYel', 660, 690); at('hostNo', 590, 741, .86); at('hostYes', 1698, 741, .86); }
+  $('garden').querySelectorAll('img').forEach(plant);
+  if (S.on === 'play') fitText();
+  sunrise(S.p, S.awake);
+}
+// p: 0 = night ... 1 = morning
+function sunrise(p, awake) {
+  const y = tall ? 770 - 360 * p : 770 - 430 * p; $('sun').style.transform = `translateY(${y}px)`;
+  const dawn = Math.min(1, p / .45), day = Math.max(0, (p - .6) / .4);
+  $('skyDawn').style.opacity = $('landDawn').style.opacity = dawn; $('skyDay').style.opacity = $('landDay').style.opacity = day;
+  $('moon').style.opacity = Math.max(0, 1 - p * 2.2); $('moon').style.transform = `translateY(${p * 260}px)`;
+  $('glow').style.opacity = .16 + .84 * p; $('rays').style.opacity = Math.min(1, .25 + p * 1.1);
+  const f = awake || p >= .56 ? 2 : p >= .24 ? 1 : 0; document.querySelectorAll('#sun .face').forEach((e, i) => e.classList.toggle('on', i === f));
+  $('cap').classList.toggle('off', !!awake); $('snore').style.opacity = f || S.on === 'finish' ? 0 : 1;
+  document.querySelectorAll('.cloud').forEach(c => { c.style.opacity = Math.max(0, day * 1.1 - .1); }); document.querySelectorAll('.fly').forEach(c => { c.style.opacity = p > .5 ? 1 : 0; });
+  document.body.classList.toggle('day', !!awake); $('landNight').style.opacity = 1; if (awake) setTimeout(() => { if (S.awake) $('landNight').style.opacity = $('landDawn').style.opacity = 0; }, 2200);
+  $('ground').style.backgroundColor = day > .5 ? '#3f9159' : dawn > .5 ? '#3a7558' : '#1b3d45';
+}
+function hop(cls) { const e = $('sunpush'); e.className = ''; void e.offsetWidth; e.className = cls; }
+function bloom(n) { // one flower for every correct answer
+  const g = $('garden'); while (g.children.length < n) { const i = g.children.length, im = new Image(); im.src = src(FLOWERS[i % 5]); im.alt = ''; im.style.width = '120px'; plant(im, i); g.append(im); setTimeout(() => im.classList.add('up'), 60 + (i % 3) * 40); }
+  while (g.children.length > n) g.lastChild.remove();
+}
+
+// ---------- sound, made in the browser ----------
+let AC = null, loud = true;
+function note(freq, at, len, vol = .16, type = 'triangle') {
+  if (!loud) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + len + .05); } catch (e) { /* no sound here: the game works without it */ }
+}
+const bell = (f, at, len = .7, v = .15) => { note(f, at, len, v); note(f * 2, at, len * .6, v * .35, 'sine'); };
+function snoreSound() {
+  if (!loud) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const n = AC.sampleRate * 1.1, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (.5 + .5 * Math.sin(i / AC.sampleRate * 2 * Math.PI * 24)) * Math.sin(Math.PI * i / n); const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = 210; f.Q.value = 2.4; g.gain.value = 1.1; s.connect(f).connect(g).connect(AC.destination); s.start(AC.currentTime + .28); } catch (e) { /* no sound here */ }
+}
+const SFX = { tap: () => note(520, 0, .1, .1), yes: () => [523, 659, 784, 1047].forEach((f, i) => bell(f, i * .09)), no: () => { bell(330, 0, .4, .11); bell(262, .17, .6, .11); snoreSound(); }, tick: () => bell(660, 0, .22, .17), go: () => [784, 988, 1175].forEach(f => bell(f, 0, .5, .11)), win: () => [[523, 0], [659, .16], [784, .32], [1047, .5], [784, .74], [1047, .9], [1319, 1.06], [1568, 1.3]].forEach(([f, t]) => bell(f, t, 1.1, .14)) };
+
+// ---------- the game ----------
+const S = { on: 'start', mode: 'all', order: [], i: 0, score: [0, 0], told: null, p: 0, awake: false }; // plain values only, so it can be put back after an update
+let seen = []; try { seen = JSON.parse(localStorage.getItem('sun-seen') || '[]').filter(k => Q.some(q => q.k === k)); } catch (e) { /* private window */ }
+const remember = () => { try { localStorage.setItem('sun-seen', JSON.stringify(seen)); } catch (e) { /* private window */ } };
+const q = () => Q.find(x => x.k === S.order[S.i]);
+const right = () => S.score[0] + S.score[1];
+
+// half true and half false, new questions first, never four equal answers in a row
+function choose(n) {
+  if (n >= Q.length) n = Q.length; const want = Math.random() < .5 ? Math.floor(n / 2) : Math.ceil(n / 2);
+  const take = (a, m) => { const all = shuffle(Q.filter(x => x.a === a)); return [...all.filter(x => !seen.includes(x.k)), ...all.filter(x => seen.includes(x.k))].slice(0, m); };
+  const set = [...take(1, want), ...take(0, n - want)]; let out; do { out = shuffle(set); } while (out.some((x, i) => i > 2 && x.a === out[i - 1].a && x.a === out[i - 2].a && x.a === out[i - 3].a));
+  return out.map(x => x.k);
+}
+function show(name) { S.on = name; for (const s of ['start', 'play', 'finish']) $(s).hidden = s !== name; $('home').hidden = name === 'start'; }
+function begin(mode) {
+  SFX.tap(); const n = +document.querySelector('#howmany input:checked').value; if (seen.length + n > Q.length) seen = Q.length - n > 6 ? seen.slice(n + 6 - Q.length) : [];
+  Object.assign(S, { mode, order: choose(n), i: 0, score: [0, 0], told: null, p: 0, awake: false }); bloom(0); show('play'); sunrise(0, false); ask(true);
+}
+function bar(point) {
+  const turn = S.i % 2, team = i => `<div class="tagx team${turn === i ? ' turn' : ''}${point === i ? ' point' : ''}"><img src="${src(TEAMS[i].img)}" alt="">${TEAMS[i].name} <b>${S.score[i]}</b></div>`, n = `<div class="tagx">${digits(tall && S.mode === 'teams' ? `${S.i + 1} מתוך ${S.order.length}` : `שאלה ${S.i + 1} מתוך ${S.order.length}`)}</div>`;
+  $('bar').innerHTML = S.mode === 'teams' ? team(0) + n + team(1) : n;
+}
+function fitText() { for (const [id, max, min] of [['say', tall ? 84 : 86, 46], ['told', tall ? 56 : 58, 36]]) { const e = $(id); let z = max; e.style.fontSize = z + 'px'; const c = e.firstElementChild; while (c && z > min && (c.offsetHeight > e.clientHeight || c.scrollWidth > e.clientWidth)) e.style.fontSize = --z + 'px'; } }
+async function ask(swing) {
+  const x = q(), c = $('card'); bar(); $('stamp').className = ''; $('picture').src = src('pic-' + x.k + '.webp'); $('picture').alt = 'ציור: ' + x.d;
+  $('say').innerHTML = `<span>${digits(x.t)}</span>`; $('told').innerHTML = `<p class="ask">${S.mode === 'teams' ? `התור של קבוצת ${TEAMS[S.i % 2].name}. מה דעתכם?` : 'מה דעתכם?'}</p>`;
+  $('yes').hidden = $('no').hidden = $('ready').hidden = $('ready').nextElementSibling.hidden = false; $('yes').disabled = $('no').disabled = false; $('next').hidden = true; for (const b of [$('yes'), $('no')]) b.classList.remove('dim');
+  $('hostYes').src = src('girl-redUp.webp'); $('hostNo').src = src('girl-yelX.webp'); for (const h of ['hostYes', 'hostNo']) $(h).classList.remove('jump');
+  fitText(); if (swing) { c.classList.remove('swing'); void c.offsetWidth; c.classList.add('swing'); }
+  const after = Q.find(z => z.k === S.order[S.i + 1]); if (after) new Image().src = src('pic-' + after.k + '.webp');
+}
+function reveal(said, quiet) {
+  const x = q(), ok = !!said === !!x.a; S.told = said; const st = $('stamp'); st.src = src(x.a ? 'stamp-v.webp' : 'stamp-x.webp'); st.className = 'hit';
+  $('told').innerHTML = `<div><p><b class="${ok ? 'good' : 'bad'}">${ok ? 'צדקתם!' : 'אופס, לא הפעם!'}</b> ${x.a ? 'המשפט נכון.' : 'המשפט לא נכון.'}</p><p>${digits(x.e)}</p></div>`;
+  $('yes').hidden = $('no').hidden = $('ready').hidden = $('ready').nextElementSibling.hidden = true; $('next').hidden = false; $('next').firstElementChild.textContent = S.i + 1 < S.order.length ? 'ממשיכים' : 'ועכשיו...'; fitText();
+  $('hostYes').src = src(ok ? 'girl-redUp.webp' : 'girl-redIdle.webp'); $('hostNo').src = src(ok ? 'girl-yelUp.webp' : 'girl-yelIdle.webp');
+  if (quiet) return ok; if (!seen.includes(x.k)) { seen.push(x.k); remember(); }
+  if (ok) { S.score[S.mode === 'teams' ? S.i % 2 : 0]++; S.p = .82 * right() / S.order.length; SFX.yes(); hop('hop'); bloom(right()); for (const h of ['hostYes', 'hostNo']) $(h).classList.add('jump'); } else { SFX.no(); hop('sigh'); }
+  bar(ok && S.mode === 'teams' ? S.i % 2 : undefined); sunrise(S.p, false); $('next').focus({ preventScroll: true }); return ok;
+}
+function answer(said) { if (S.on !== 'play' || S.told !== null || busy) return; reveal(said); }
+function next() { if (S.on !== 'play' || S.told === null) return; SFX.tap(); if (++S.i < S.order.length) { S.told = null; ask(true); } else finish(); }
+function finish() {
+  show('finish'); $('shout').hidden = $('wake').hidden = false; $('morning').hidden = $('again').hidden = true; const t = right() / S.order.length >= .5 ? 'השמש כמעט ערה!' : 'השמש עוד מנמנמת...'; $('shoutTitle').textContent = t; $('shoutTitle').dataset.t = t; sunrise(S.p, false); $('wake').focus({ preventScroll: true });
+}
+let busy = false;
+async function countdown(word, hold) {
+  if (busy) return false; busy = true; const c = $('count'); c.hidden = false;
+  for (const n of [3, 2, 1]) { c.innerHTML = `<b>${n}</b>`; SFX.tick(); await wait(800); }
+  c.innerHTML = `<b class="word">${word}</b>`; c.firstChild.style.animationDuration = hold + 'ms'; SFX.go(); await wait(hold); c.hidden = true; c.innerHTML = ''; busy = false; return true;
+}
+function result() {
+  const [a, b] = S.score, n = S.order.length; if (S.mode !== 'teams') return digits(a === n ? `וואו! עניתם נכון על כל ${n} השאלות!` : `עניתם נכון על ${a} מתוך ${n} שאלות.`);
+  return digits(`קבוצת ${TEAMS[0].name}: ${a}. קבוצת ${TEAMS[1].name}: ${b}.`) + '<br>' + (a === b ? 'תיקו! שתי הקבוצות ניצחו!' : `ניצחה קבוצת ${TEAMS[a > b ? 0 : 1].name}!`);
+}
+function morning(quiet) {
+  S.p = 1; S.awake = true; sunrise(1, true); $('shout').hidden = $('wake').hidden = true; $('morning').hidden = $('again').hidden = false; $('score').innerHTML = result(); if (quiet) return; SFX.win(); hop('hop'); bloom(Math.max(right(), 14));
+  for (const k of ['endRed', 'endYel']) { const e = $(k); e.classList.remove('jump'); void e.offsetWidth; e.classList.add('jump'); }
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) for (let i = 0; i < 70; i++) { const e = document.createElement('i'); e.className = 'petal'; e.style.cssText = `left:${Math.random() * 100}vw;background:${pick(['#ffd15c', '#f0705f', '#fbc9d3', '#ffffff', '#8ccb7f', '#9a7fd6'])};--dx:${Math.random() * 30 - 15}vw;--r:${Math.random() * 1400 - 700}deg;animation-duration:${4 + Math.random() * 4}s;animation-delay:${Math.random() * 2.4}s`; document.body.append(e); setTimeout(() => e.remove(), 11000); }
+  $('again').focus({ preventScroll: true });
+}
+async function wake() { if (S.on === 'finish' && !S.awake && await countdown('בוקר טוב, שמש!', 1900)) morning(); }
+function home() { if (busy) return; SFX.tap(); Object.assign(S, { on: 'start', order: [], i: 0, score: [0, 0], told: null, p: 0, awake: false }); bloom(0); show('start'); sunrise(0, false); }
+
+$('goAll').onclick = () => begin('all'); $('goTeams').onclick = () => begin('teams'); $('yes').onclick = () => answer(1); $('no').onclick = () => answer(0); $('next').onclick = next; $('wake').onclick = wake; $('again').onclick = home; $('home').onclick = home;
+$('ready').onclick = () => countdown('הצביעו!', 1300);
+$('sound').onclick = () => { loud = !loud; $('sound').setAttribute('aria-pressed', loud); $('sound').querySelector('.w').style.display = loud ? '' : 'none'; $('sound').querySelector('.m').style.display = loud ? 'none' : ''; SFX.tap(); };
+const root = document.documentElement; if (!root.requestFullscreen) $('full').hidden = true;
+$('full').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(() => { $('full').hidden = true; }); };
+// keyboard and presenter remote: right arrow = true, left arrow = false, page down = continue
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input')) return; const k = e.key;
+  if (S.on === 'play') { if (S.told === null) { if (k === 'ArrowRight') answer(1); else if (k === 'ArrowLeft') answer(0); else if (k === ' ' && e.target === document.body) $('ready').click(); else return; } else if (k === 'PageDown' || (k === ' ' || k === 'Enter') && e.target === document.body) next(); else return; e.preventDefault(); }
+  else if (S.on === 'finish' && k === 'PageDown') { S.awake ? home() : wake(); e.preventDefault(); }
+});
+addEventListener('resize', fit);
+// is the handwriting here? measure again once it is
+const handwriting = () => { document.body.classList.toggle('hand', [...document.fonts].some(x => /Gveret/.test(x.family) && x.status === 'loaded')); if (S.on === 'play') fitText(); };
+document.fonts.ready.then(handwriting); document.fonts.addEventListener('loadingdone', handwriting);
+
+// ---------- start: put a running game back after an update of the page, and open the doors when the pictures are in ----------
+function boot(old) {
+  if (old && old.order && old.order.every(k => Q.some(x => x.k === k))) { Object.assign(S, old); show(S.on); fit(); bloom(right()); if (S.on === 'play') { const said = S.told; ask(false); if (said !== null) reveal(said, true); } if (S.on === 'finish') { finish(); if (S.awake) morning(true); } }
+  else { show('start'); fit(); }
+}
+boot();
+Promise.all([...document.querySelectorAll('#world img,#start img')].map(i => i.decode().catch(() => {}))).then(() => { $('goAll').disabled = $('goTeams').disabled = false; for (const x of Q) new Image().src = src('pic-' + x.k + '.webp'); for (const n of ['girl-redIdle.webp', 'girl-yelIdle.webp', 'girl-yelUp.webp', 'stamp-v.webp', 'stamp-x.webp', 'card-wide.webp', 'card-tall.webp', ...FLOWERS]) new Image().src = src(n); });
+window.GAME = { S, Q, answer, next, begin, wake, home, morning };
+};
+</script>
+<script>
+{
+// ---------- the presentation ----------
+// every slide is one painting (2560x1440) and, on some of them, small pictures that move on top of it.
+// m: [picture, x, y, width, height, how it moves, seconds, dx, dy, first angle], measured on a 1920x1080 slide
+const SLIDES = [
+  { t: 'משאב טבע מתחדש', a: 'מאת נעמי ושי-לי, כיתה ה׳1.', m: [['s1_m0', 790, 310, 340, 340, 'spin', 40], ['s1_m2', 1540, 330, 300, 140, 'drift', 16, -60], ['s1_m3', 526, 388, 236, 110, 'drift', 19, 46], ['turbine', 100, 309.6, 212, 212, 'spin', 7], ['turbine', 330, 375.2, 180, 180, 'spin', 6, 0, 0, 28], ['turbine', -38, 402.3, 156, 156, 'spin', 5, 0, 0, 57], ['s1_m7', 430, 560, 120, 110, 'flutter', 5, 40, -34], ['s1_m8', 1686, 476, 112, 100, 'flutter', 6, 40, -24]] },
+  { t: 'מה זה משאב טבע?', a: 'כל דבר שאנחנו לוקחים מהטבע ומשתמשים בו. מתחדש: משתמשים בו, והוא חוזר! הטבע יוצר אותו שוב ושוב. גם מחר תזרח השמש. מתכלה: משתמשים בו, והוא נגמר! לטבע לוקח מיליוני שנים ליצור אותו מחדש. בציור, מתחדשים: שמש, רוח, מים, עצים. מתכלים: פחם, נפט, גז טבעי.', m: [['turbine', 356, 266, 228, 228, 'spin', 7], ['turbine', 564, 352, 172, 172, 'spin', 5, 0, 0, 28]] },
+  { t: 'איך הטבע מתחדש?', a: 'השמש זורחת כל יום מחדש, ונותנת לנו אור וחום. השמש מחממת אוויר, והוא זז. זאת הרוח! המים עולים לעננים, וחוזרים אלינו בגשם. העצים מפזרים זרעים, ומהם צומחים עצים חדשים.' },
+  { t: 'איפה הטבע מתחבא ביום שלנו?', a: 'מתרחצים בבוקר? השמש חיממה את המים! כותבים במחברת? פעם היא הייתה עץ! שותים כוס מים? פעם הם היו בענן! מדליקים מנורה? אולי הרוח ייצרה חשמל! הידעת? בשעה וחצי השמש שולחת אלינו אנרגיה שיכולה להספיק לכל העולם לשנה שלמה!' },
+  { t: 'גם על משאב מתחדש צריך לשמור!', a: 'אם לוקחים יותר מדי, הטבע לא מספיק להתחדש. כשכורתים יותר מדי עצים, היער נעלם. כשתופסים יותר מדי דגים, הים מתרוקן. אז מה עושים? סוגרים את הברז כשמצחצחים שיניים. לא זורקים פסולת לים ולנחלים. כותבים על שני הצדדים של הדף. נוטעים עצים בט״ו בשבט.' },
+  { t: 'תודה על ההקשבה', a: 'ומחר השמש תזרח שוב...' },
+];
+// tiny blurred copies: they fill the space around a slide, and stand in for it until the painting arrives
+const WASH = ["data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAAAQBgCdASowABsAPkkejEQioaEYCq1UKASEsoBOmYACgAcbXfMKGrXCqwrmIDXAdtICDWwUy/usRDgA/vlz6okcVr2nhWUQeJfYNz+RBRUf7/LHwIDxmMfbEFWtBT12oPfhFU03ZCl9SnSMPICqVBjlw1uiQaZSjYP/BtOKdQeWL+rNsfa0CspaxiPSCDntS0AAAAAA", "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAABQBgCdASowABsAPkkgjEOioiGYCq1UKASEsoBgh/Xp+rH4HogEksnGRrOrLkK+/SYCrk9HGfpa+j1ywAD++rlZtOjF9ZpJBJk4Wmn80jhx1HpCwzZTm4hSLIqhDwgdO6mQRnjvR6/S5abpmO801khhDIm8YJrU5BJedNXUlLVo+t1Ut2rNZq8+uDG6AAAA", "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAAAwBgCdASowABsAPkkijUUioiEStZgoBISysPAjC0yCPATB7rIp+WZtA8YNORZ930hA3AOQ7w/a+wrwAP73Lp4e9YHNJFkUIhbS4+hURienHACl3bflSmTgXeQosM1iNCQZdbj20CIst1+54NEoCaqr9ITn4lQNhkAYcArKf3z2gZkgNArAAA==", "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAABwBwCdASowABsAPkEaiUOioaEarf4AKAQEsYBOmaOfhDGBZaeu1xVax8xN9rzfHppSMiIza5Pchm0vdqQN1nIKxpFvQAD+8aKKejmq9R37OUO9LO9QfJqKMNej9El3MP2g/mpbD67V2esGRe1JE6j+pcNfQrvl8BLQdhyqREMcKN+IjuhwEJaZPO28wi7wSi8eTcOCWa1kvp3iZXE5BVu55rQgAAAA", "data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAAAQBwCdASowABsAPkkejEOioaEVVgAoBISygF2coKw64WCksMoRHZKWdkNm8Iqf3vijr6ANo/VfIdZ2DcwnGiLyAAD++7NzVAK3T6S/2LzX6tJpi2VzB3wMHEIWsd8lErI+MUxW3Ex7JruJvIw9BiQO/xdQiK7jg3e0Q24AnOXrejty7G/VSctxQ3LVTl2l1X1b8AAA", "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAABwBgCdASowABsAPkUeikOioaEYDVaoKAREsoBOmZMhF8yeSW3YrInpWqY9TlqBSoeXMquzxVKEz8/hnUAA/vxIj03es5jymDxAGCR+23UnSOp0ouVVvPwqaA+BE4kT0fImtLtHAuVWyoHagp30RBHv/b9oTz4wB92amcIWoJNLfmvGeVYAAA=="];
+// the code on the last slide: it opens the game's own page
+const CODE = ["11111110101010001011101111111", "10000010101100101000001000001", "10111010010011110001101011101", "10111010100011110110101011101", "10111010001111111001001011101", "10000010010111100111001000001", "11111110101010101010101111111", "00000000111110011100100000000", "10110111000010111110001001011", "01110001010100000111111110001", "11111110011110000100110100110", "01011000001101101011111110001", "01110111110011000100100001100", "11000001011111111001001000111", "01100110001010100111110100111", "00110101100110100000010010010", "10100011100100101001110111010", "00001100001100010100100101110", "10101110100011111100101110100", "00111101110011101111000110100", "01011111100111101111111111100", "00000000101010001000100011111", "11111110100010101001101011010", "10000010100001100010100011001", "10111010011100000100111110111", "10111010110101011000010011001", "10111010100010000000100100101", "10000010001101011010110111010", "11111110100001100010110000010"];
+
+const D = document, el = id => D.getElementById(id), deck = el('deck'), show = el('show'), last = SLIDES.length - 1;
+const pic = n => (window.PICDATA && window.PICDATA[n + '.webp']) || 'slides/' + n + '.webp', pct = (v, of) => (v / of * 100).toFixed(3) + '%';
+const place = ([x, y, w, h]) => `left:${pct(x, 1920)};top:${pct(y, 1080)};width:${pct(w, 1920)};height:${pct(h, 1080)}`;
+let at = 0, since = 0, open = true, keyOn = 'ArrowLeft', swipeOn = 1, swiped = -9999, started = false;
+
+show.innerHTML = SLIDES.map((s, i) => `<section class="page" aria-label="שקופית ${i + 1} מתוך ${last + 1}"><i style="background-image:url(${WASH[i]})"></i><div class="slide" style="background-image:url(${WASH[i]})"><img class="still" data-pic="${i + 1}" alt="${s.t}${/[?!]$/.test(s.t) ? '' : '.'} ${s.a.replace(/"/g, '&quot;')}">${(s.m || []).map(([n, x, y, w, h, how, sec, dx = 0, dy = 0, r = 0]) => `<img class="${how}" data-pic="${n}" alt="" style="${place([x, y, w, h])};--d:${sec}s;--x:${pct(dx, w)};--y:${pct(dy, h)};--r:${r}deg">`).join('')}${i === last ? `<button id="toGame" aria-label="עכשיו משחקים! מי יעיר את השמש?" style="${place([844, 704, 836, 298])}"><img data-pic="s6_sign" alt=""></button><button id="qr" aria-label="סרקו ושחקו גם בבית! לחיצה מגדילה את הברקוד" style="${place([30, 834, 564, 230])}"></button>` : ''}</div></section>`).join('');
+el('dots').innerHTML = SLIDES.map((s, i) => `<li><button aria-label="שקופית ${i + 1}: ${s.t}"></button></li>`).join('');
+el('code').innerHTML = `<svg viewBox="-4 -4 ${CODE.length + 8} ${CODE.length + 8}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#17203f" d="${CODE.map((r, y) => [...r].map((c, x) => c === '1' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg><span>סרקו ושחקו גם בבית!</span>`;
+const pages = [...show.children], dots = [...el('dots').querySelectorAll('button')];
+
+// the first slide comes first, then the others, and only then the game
+const load = im => { im.src = pic(im.dataset.pic); return im.decode().catch(() => {}); }, all = p => Promise.all([...p.querySelectorAll('[data-pic]')].map(load));
+all(pages[0]).then(() => Promise.all(pages.slice(1).map(all))).then(() => setTimeout(startOnce, 150));
+function startOnce() { if (!started) { started = true; window.startGame(); } }
+
+function go(n) {
+  if (n > last) { if (performance.now() - since > 700) toGame(); return; }
+  n = Math.max(0, n); if (n !== at) since = performance.now(); at = n;
+  pages.forEach((p, i) => { p.classList.toggle('on', i === n); p.inert = i !== n; }); dots.forEach((d, i) => i === n ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
+  el('prev').disabled = n === 0; el('fwd').firstElementChild.textContent = n === last ? 'למשחק!' : 'הבא'; el('now').textContent = `שקופית ${n + 1} מתוך ${last + 1}: ${SLIDES[n].t}`; tip();
+}
+function toGame() { startOnce(); open = false; D.body.classList.remove('talk'); deck.classList.add('gone'); setTimeout(() => { if (!open) deck.hidden = true; }, 750); if (D.activeElement) D.activeElement.blur(); }
+function toDeck() { open = true; deck.hidden = false; void deck.offsetWidth; deck.classList.remove('gone'); go(last); stir(); setTimeout(() => { if (open) D.body.classList.add('talk'); }, 750); }
+function nudge() { const b = el('toGame'); b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); setTimeout(() => b.classList.remove('nudge'), 950); }
+const zoom = on => { el('code').hidden = !on; };
+
+// mouse and touch
+show.addEventListener('click', e => {
+  const b = e.target.closest('button'), calm = performance.now() - since > 500; if (performance.now() - swiped < 400) return;
+  if (b) { if (calm) b.id === 'qr' ? zoom(true) : toGame(); } else if (at < last) go(at + 1); else if (calm) nudge();
+});
+el('code').onclick = () => zoom(false); el('prev').onclick = () => go(at - 1); el('fwd').onclick = () => go(at + 1); dots.forEach((d, i) => { d.onclick = () => go(i); });
+deck.addEventListener('click', e => { if (e.detail && D.activeElement && deck.contains(D.activeElement)) D.activeElement.blur(); }); // so that the space bar goes on to the next slide
+let tx = null, ty = 0;
+show.addEventListener('touchstart', e => { tx = e.touches.length > 1 ? null : e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+show.addEventListener('touchend', e => {
+  if (tx === null || (window.visualViewport && visualViewport.scale > 1.05)) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+  swiped = performance.now(); const s = Math.sign(dx); if (at === 0) swipeOn = s; go(s === swipeOn ? at + 1 : at - 1);
+}, { passive: true });
+
+// keyboard and presenter remote. left or right? the arrow that is pressed on the first slide is the one that goes forward
+addEventListener('keydown', e => {
+  if (!open) return; e.stopImmediatePropagation(); if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key, press = (k === ' ' || k === 'Enter') && !!e.target.closest?.('button'); let to = null;
+  if (!el('code').hidden) { if (['Tab', 'Shift'].includes(k) || press) return; zoom(false); e.preventDefault(); return; }
+  if (k === 'ArrowLeft' || k === 'ArrowRight') { if (at === 0) keyOn = k; to = k === keyOn ? at + 1 : at - 1; }
+  else if (k === 'PageDown' || k === 'ArrowDown' || ((k === ' ' || k === 'Enter') && !press)) to = e.shiftKey ? at - 1 : at + 1;
+  else if (k === 'PageUp' || k === 'ArrowUp' || k === 'Backspace') to = at - 1;
+  else if (k === 'Home') to = 0; else if (k === 'End') to = last;
+  if (to === null) return; e.preventDefault(); if (!e.repeat) go(to);
+}, true);
+
+// size of a slide, full screen, and buttons that step aside
+const root = D.documentElement; let idle = 0, mx = 0, my = 0;
+function size() {
+  const over = !!D.fullscreenElement || (innerHeight < 480 && innerWidth > innerHeight); deck.classList.toggle('over', over); const k = Math.min(show.clientWidth / 1920, show.clientHeight / 1080), m = over || innerWidth < 700 ? 1 : .985;
+  show.style.setProperty('--w', Math.round(1920 * k * m) + 'px'); show.style.setProperty('--h', Math.round(1080 * k * m) + 'px'); tip();
+}
+function tip() { el('tip').textContent = innerWidth < 700 && innerHeight > innerWidth ? (at ? '' : 'כדאי לסובב את הטלפון') : at ? '' : innerWidth < 1240 ? 'ממשיכים בלחיצה' : 'ממשיכים בלחיצה על התמונה'; }
+function stir() { deck.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => deck.classList.add('idle'), 2600); }
+addEventListener('pointermove', e => { if (Math.abs(e.clientX - mx) + Math.abs(e.clientY - my) > 4) { mx = e.clientX; my = e.clientY; if (open) stir(); } }, { passive: true }); addEventListener('pointerdown', () => { if (open) stir(); }, { passive: true });
+if (!root.requestFullscreen) el('wide').hidden = true;
+el('wide').onclick = () => { (D.fullscreenElement ? D.exitFullscreen() : root.requestFullscreen()).catch(() => { el('wide').hidden = true; }); };
+D.addEventListener('fullscreenchange', () => { const f = !!D.fullscreenElement; el('wide').lastElementChild.textContent = f ? 'יציאה ממסך מלא' : 'מסך מלא'; el('wide').setAttribute('aria-label', f ? 'יציאה ממסך מלא' : 'מסך מלא'); size(); stir(); });
+addEventListener('resize', size); new ResizeObserver(size).observe(show);
+const hand = () => D.body.classList.toggle('hand', [...D.fonts].some(x => /Gveret/.test(x.family) && x.status === 'loaded')); D.fonts.ready.then(hand); D.fonts.addEventListener('loadingdone', hand);
+el('talk').onclick = toDeck;
+size(); go(0); stir();
+window.DECK = { go, toGame, toDeck, at: () => at, open: () => open };
+}
+</script>
+</body>
+</html>
